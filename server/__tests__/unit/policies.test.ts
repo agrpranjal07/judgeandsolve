@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll, afterAll, beforeEach } from '@jest/globals';
 import { canPerform, policies } from '../../src/policies';
 
 describe('🛡️ Policy System Tests', () => {

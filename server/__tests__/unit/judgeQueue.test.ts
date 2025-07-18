@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll, afterAll, beforeEach } from '@jest/globals';
 import { judgeQueue, judgeWorker } from '../../src/judge/judgeQueue';
 
 describe('🔧 Judge Queue Unit Tests', () => {

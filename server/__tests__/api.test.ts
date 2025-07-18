@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll, afterAll, beforeEach } from '@jest/globals';
 import request from 'supertest';
 import { sequelize } from '../src/config/database.js';
 import User from '../src/models/user.model.js';
