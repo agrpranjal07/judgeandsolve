@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll, afterAll, beforeEach } from '@jest/globals';
 import request from 'supertest';
 import app from '../../src/index';
 import { TestContextManager, TestContext } from '../utils/testUtils';
@@ -22,9 +23,8 @@ describe('🌐 API Integration Tests', () => {
           .expect(HTTP_STATUS.OK);
 
         expect(response.body).toHaveProperty('status', 'success');
-        expect(response.body.data).toHaveProperty('problems');
-        expect(Array.isArray(response.body.data.problems)).toBe(true);
-        expect(response.body.data).toHaveProperty('total');
+        expect(Array.isArray(response.body.data)).toBe(true);
+        expect(response.body.data.length).toBeGreaterThan(0);
       });
     });
 
@@ -42,7 +42,7 @@ describe('🌐 API Integration Tests', () => {
       test('should return 404 for non-existent problem', async () => {
         await request(app)
           .get(API_ENDPOINTS.PROBLEMS.BY_ID('non-existent-id'))
-          .expect(HTTP_STATUS.INTERNAL_SERVER_ERROR); // Controller throws 500 for invalid ID
+          .expect(HTTP_STATUS.NOT_FOUND); // Controller properly returns 404 for invalid ID
       });
     });
 

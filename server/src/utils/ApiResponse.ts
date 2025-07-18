@@ -19,6 +19,7 @@ export const successResponse = <T>(
   } = options;
 
   return res.status(statusCode).json({
+    success: true,
     status: "success",
     message,
     data,

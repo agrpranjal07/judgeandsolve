@@ -1,5 +1,7 @@
 import express from "express";
 import { authenticateJWT } from "../middleware/auth.middleware.js";
+import { authorize } from "../middleware/authorize.js";
+import { loadProblemData, loadSubmissionData } from "../middleware/loadResource.js";
 import {
   submitCode,
   listUserSubmissions,
@@ -13,14 +15,12 @@ import {
 
 const submissionRouter = express.Router();
 
-submissionRouter.use(authenticateJWT);
-
-submissionRouter.post("/submissions", submitCode);
-submissionRouter.get("/submissions", listUserSubmissions);
-submissionRouter.get("/submissions/:id", getSubmissionById);
-submissionRouter.post("/submissions/review/:id", setSubmissionReviewNote);
-submissionRouter.get("/problems/:problemId/submissions", getProblemSubmissions);
-submissionRouter.post("/submissions/testcases", testSampleCode);
-submissionRouter.get("/recentSubmissions", getRecentSubmissions);
-submissionRouter.get("/users/solved-problems", getUserSolvedProblems);
+submissionRouter.post("/submissions", authenticateJWT, submitCode);
+submissionRouter.get("/submissions", authenticateJWT, listUserSubmissions);
+submissionRouter.get("/submissions/:id", authenticateJWT, loadSubmissionData, authorize('submission', 'can_view'), getSubmissionById);
+submissionRouter.post("/submissions/review/:id", authenticateJWT, loadSubmissionData, authorize('submission', 'can_edit'), setSubmissionReviewNote);
+submissionRouter.get("/problems/:problemId/submissions", authenticateJWT, loadProblemData, authorize('problem', 'can_view'), getProblemSubmissions);
+submissionRouter.post("/submissions/testcases", authenticateJWT, testSampleCode);
+submissionRouter.get("/recentSubmissions", authenticateJWT, getRecentSubmissions);
+submissionRouter.get("/users/solved-problems", authenticateJWT, getUserSolvedProblems);
 export default submissionRouter; 

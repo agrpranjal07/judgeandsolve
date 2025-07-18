@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeAll, afterAll, beforeEach } from '@jest/globals';
 import request from 'supertest';
 import app from '../../src/index';
 import { TestContextManager, TestContext } from '../utils/testUtils';
@@ -33,7 +34,7 @@ describe('🔐 Authentication & Authorization Integration Tests', () => {
           .expect(HTTP_STATUS.OK);
 
         expect(response.body).toHaveProperty('status', RESPONSE_MESSAGES.SUCCESS);
-        expect(response.body.data.usertype).toBe('Admin');
+        expect(response.body.data.user.usertype).toBe('Admin');
         expect(response.body.message).toBe(RESPONSE_MESSAGES.PROFILE_FETCHED);
       });
 

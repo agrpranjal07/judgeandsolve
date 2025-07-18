@@ -45,6 +45,12 @@ export const loadSubmissionData = async (
       return res.status(400).json({ error: 'Submission ID is required' });
     }
 
+    // Check if submissionId is a valid UUID format
+    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!uuidRegex.test(submissionId)) {
+      return res.status(404).json({ error: 'Submission not found' });
+    }
+
     const submission = await Submission.findByPk(submissionId);
     if (!submission) {
       return res.status(404).json({ error: 'Submission not found' });
@@ -68,7 +74,7 @@ export const loadProblemData = async (
   next: NextFunction
 ) => {
   try {
-    const problemId = req.params.id || req.body.id;
+    const problemId = req.params.id || req.params.problemId || req.body.id;
     if (!problemId) {
       return res.status(400).json({ error: 'Problem ID is required' });
     }

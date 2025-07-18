@@ -85,7 +85,7 @@ describe('🧪 Core Authentication & Authorization Tests', () => {
         .expect(200);
 
       expect(response.body).toHaveProperty('status', 'success');
-      expect(response.body.data.usertype).toBe('Admin');
+      expect(response.body.data.user.usertype).toBe('Admin');
     });
 
     test('GET /api/v1/auth/me - should return 401 without token', async () => {

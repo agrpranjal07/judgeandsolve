@@ -138,7 +138,7 @@ export const getMe = async (req: Request, res: Response) => {
   });
   throwIf(!user, 404, "Authenticated user not found");
 
-  return sendSuccess(res, 200, "Profile fetched", user);
+  return sendSuccess(res, 200, "Profile fetched", { user });
 };
 
 export const refresh = async (req: Request, res: Response) => {

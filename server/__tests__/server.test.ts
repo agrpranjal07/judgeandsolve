@@ -654,11 +654,16 @@ describe('🧪 Server Integration Tests', () => {
         .set('Authorization', `Bearer ${moderatorUser.token}`)
         .expect(200);
 
-      // Regular user cannot view problem submissions (unless they own the submission)
-      await request(app)
+      // Regular user can view problem submissions but gets filtered results (only their own)
+      const otherUserResponse = await request(app)
         .get(`/api/v1/problems/${testProblem.id}/submissions`)
         .set('Authorization', `Bearer ${otherUser.token}`)
-        .expect(403);
+        .expect(200);
+      
+      // Should return empty array since otherUser has no submissions for this problem
+      expect(otherUserResponse.body.success).toBe(true);
+      expect(Array.isArray(otherUserResponse.body.data)).toBe(true);
+      expect(otherUserResponse.body.data.length).toBe(0);
     });
   });
 

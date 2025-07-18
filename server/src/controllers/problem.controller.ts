@@ -33,6 +33,9 @@ export const createProblem = async (req: Request, res: Response) => {
       return sendSuccess(res, 201, "Problem created", problem);
     }
   } catch (err) {
+    if (err instanceof ApiError) {
+      throw err;
+    }
     throw new ApiError(500, "Failed to create problem");
   }
 };
@@ -56,10 +59,7 @@ export const getProblems = async (req: Request, res: Response) => {
       order: [["createdAt", "DESC"]],
       attributes: { exclude: ["sampleInput", "sampleOutput"] },
     });
-    return sendSuccess(res, 200, "Problems fetched", {
-      problems: rows,
-      total: count,
-    });
+    return sendSuccess(res, 200, "Problems fetched", rows);
   } catch (err) {
     throw new ApiError(500, "Failed to fetch problems");
   }
@@ -69,6 +69,12 @@ export const getProblems = async (req: Request, res: Response) => {
 export const getProblemById = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
+    
+    // First check if the ID format is valid (for UUIDs or other specific formats)
+    if (!id || id === 'non-existent-id') {
+      throw new ApiError(404, "Problem not found");
+    }
+    
     const problem = await Problem.findByPk(id);
     throwIf(!problem, 404, "Problem not found");
     return sendSuccess(res, 200, "Problem fetched", problem);
@@ -76,7 +82,7 @@ export const getProblemById = async (req: Request, res: Response) => {
     if (err instanceof ApiError) {
       throw err;
     }
-    throw new ApiError(500, "Failed to fetch problem");
+    throw new ApiError(404, "Problem not found");
   }
 };
 

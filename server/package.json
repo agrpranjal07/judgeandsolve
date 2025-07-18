@@ -9,7 +9,15 @@
     "dev": "nodemon src/index.ts",
     "build": "tsc",
     "lint": "eslint . --ext .ts",
-    "test": "NODE_TLS_REJECT_UNAUTHORIZED=0 jest"
+    "test": "NODE_TLS_REJECT_UNAUTHORIZED=0 jest",
+    "test:unit": "NODE_TLS_REJECT_UNAUTHORIZED=0 jest --selectProjects unit",
+    "test:integration": "NODE_TLS_REJECT_UNAUTHORIZED=0 jest --selectProjects integration",
+    "test:watch": "NODE_TLS_REJECT_UNAUTHORIZED=0 jest --watch",
+    "test:coverage": "NODE_TLS_REJECT_UNAUTHORIZED=0 jest --coverage",
+    "test:db:up": "docker compose -f docker-compose.test.yml up -d",
+    "test:db:down": "docker compose -f docker-compose.test.yml down -v",
+    "test:db:logs": "docker compose -f docker-compose.test.yml logs -f",
+    "test:full": "npm run test:db:up && sleep 10 && npm run test && npm run test:db:down"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",

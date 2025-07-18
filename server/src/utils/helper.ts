@@ -29,6 +29,7 @@ export const sendSuccess = <T>(
   data?: T
 ) => {
   return res.status(statusCode).json({
+    success: true,
     status: "success",
     message,
     data: data ?? null,

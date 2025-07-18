@@ -8,19 +8,27 @@ import { ApiError } from "../utils/ApiError.js";
 export const addTestcase = async (req: Request, res: Response) => {
   try {
     const { problemId } = req.params;
-    const { input, output, isSample } = req.body;
-    throwIf(!input || !output, 400, "Input and output are required");
+    const { input, output, expectedOutput, isSample, isPublic } = req.body;
+    
+    // Accept both 'output' and 'expectedOutput' for compatibility
+    const testcaseOutput = output || expectedOutput;
+    throwIf(!input || !testcaseOutput, 400, "Input and output are required");
+    
     const problem = await Problem.findByPk(problemId);
     throwIf(!problem, 404, "Problem not found");
+    
     const testcase = await Testcase.create({
       problemId,
       input,
-      output,
+      output: testcaseOutput,
       isSample: !!isSample,
     });
     return sendSuccess(res, 201, "Testcase created", testcase);
   } catch (err) {
-    throw new ApiError(500, "Failed to create testcase");
+    if (err instanceof ApiError) {
+      throw err;
+    }
+    throw new ApiError(400, "Failed to create testcase");
   }
 };
 

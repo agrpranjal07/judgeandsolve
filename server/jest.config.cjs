@@ -1,9 +1,17 @@
 /** @type {import("jest").Config} **/
 module.exports = {
   testEnvironment: "node",
-  preset: 'ts-jest',
+  preset: 'ts-jest/presets/default-esm',
+  extensionsToTreatAsEsm: ['.ts'],
+  globals: {
+    'ts-jest': {
+      useESM: true,
+      tsconfig: 'tsconfig.test.json'
+    }
+  },
   transform: {
     '^.+\\.ts$': ['ts-jest', {
+      useESM: true,
       tsconfig: 'tsconfig.test.json'
     }],
   },
@@ -19,8 +27,9 @@ module.exports = {
     '__tests__/setup.ts'
   ],
   setupFilesAfterEnv: ['<rootDir>/__tests__/setup.js'],
+  setupFiles: ['<rootDir>/__tests__/jest.setup.js'],
   testTimeout: 30000,
   maxWorkers: 1,
   forceExit: true,
-  detectOpenHandles: true,
+  detectOpenHandles: true
 };
