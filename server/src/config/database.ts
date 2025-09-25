@@ -38,3 +38,30 @@ export const sequelize = new Sequelize(DATABASE_URL, {
     idle: 10000,
   },
 });
+
+/**
+ * Initialize database with proper model associations
+ */
+export const initializeDatabase = async () => {
+  try {
+    // Test connection
+    await sequelize.authenticate();
+    console.log('✅ Database connection established successfully');
+
+    // Note: Model associations defined in models/index.ts to avoid circular dependencies
+    console.log('✅ Database models ready');
+
+    // Sync database (only in development/test)
+    if (process.env.NODE_ENV !== 'production') {
+      await sequelize.sync({ alter: false });
+      console.log('✅ Database models synchronized');
+    }
+
+    return sequelize;
+  } catch (error) {
+    console.error('❌ Database connection failed:', error);
+    throw error;
+  }
+};
+
+export default sequelize;

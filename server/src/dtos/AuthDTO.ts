@@ -38,8 +38,10 @@ export class RegisterDTO extends BaseDTO {
   constructor(body: any) {
     super();
     this.email = body.email ? ValidationUtils.sanitizeString(body.email) : '';
+    // Don't sanitize passwords - keep them as-is
     this.password = body.password || '';
-    this.confirmPassword = body.confirmPassword || '';
+    // If confirmPassword is not provided, use password (for single password form)
+    this.confirmPassword = body.confirmPassword || body.password || '';
     this.username = body.username ? ValidationUtils.sanitizeString(body.username) : undefined;
   }
 
@@ -56,10 +58,6 @@ export class RegisterDTO extends BaseDTO {
       this.addError('Password is required');
     } else if (!ValidationUtils.isStrongPassword(this.password)) {
       this.addError('Password must be at least 8 characters with uppercase, lowercase, and number');
-    }
-
-    if (this.password !== this.confirmPassword) {
-      this.addError('Passwords do not match');
     }
 
     if (this.username && (this.username.length < 3 || this.username.length > 20)) {

@@ -4,12 +4,10 @@ export interface IProblem {
   id: string;
   title: string;
   description: string;
-  difficulty: string;
-  category: string;
-  timeLimit: number;
-  memoryLimit: number;
-  tags: string[];
-  testCases?: ITestCase[];
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  sampleInput: string;
+  sampleOutput: string;
+  tags?: string[];
   createdBy: string;
   createdAt: Date;
   updatedAt: Date;
@@ -17,9 +15,10 @@ export interface IProblem {
 
 export interface ITestCase {
   id: string;
+  problemId: string;
   input: string;
-  expectedOutput: string;
-  isHidden: boolean;
+  output: string;
+  isSample: boolean;
 }
 
 export interface ISubmission {
@@ -28,34 +27,34 @@ export interface ISubmission {
   userId: string;
   code: string;
   language: string;
-  status: 'pending' | 'running' | 'accepted' | 'rejected' | 'error';
-  result?: {
-    score: number;
-    testCasesPassed: number;
-    totalTestCases: number;
-    executionTime: number;
-    memoryUsed: number;
-    errorMessage?: string;
-  };
+  status: 'Pending' | 'Running' | 'Completed' | 'Failed';
+  verdict: 'Accepted' | 'Wrong Answer' | 'Time Limit Exceeded' | 'Runtime Error' | 'Compilation Error' | 'Internal Error' | 'Skipped' | 'Unknown';
+  reviewNote?: string;
   createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface IProblemFilters {
+  difficulty?: 'Easy' | 'Medium' | 'Hard';
+  tag?: string;
+  search?: string;
 }
 
 export interface IProblemService extends IBaseService {
   createProblem(problemData: Omit<IProblem, 'id' | 'createdAt' | 'updatedAt'>): Promise<IProblem>;
   getProblemById(id: string): Promise<IProblem | null>;
-  getProblems(options?: IPaginationOptions & { difficulty?: string; category?: string; tags?: string[] }): Promise<IPaginatedResult<IProblem>>;
-  updateProblem(id: string, updateData: Partial<IProblem>): Promise<IProblem>;
+  getProblems(options: IPaginationOptions & IProblemFilters): Promise<IPaginatedResult<IProblem>>;
+  updateProblem(id: string, updateData: Partial<Omit<IProblem, 'id' | 'createdBy' | 'createdAt' | 'updatedAt'>>): Promise<IProblem>;
   deleteProblem(id: string): Promise<void>;
   
+    
   // Test case management
-  addTestCase(problemId: string, testCase: Omit<ITestCase, 'id'>): Promise<ITestCase>;
-  updateTestCase(testCaseId: string, updateData: Partial<ITestCase>): Promise<ITestCase>;
+  getTestCases(problemId: string, includeHidden?: boolean): Promise<ITestCase[]>;
+  createTestCase(problemId: string, testCaseData: Omit<ITestCase, 'id' | 'problemId'>): Promise<ITestCase>;
+  updateTestCase(testCaseId: string, updateData: Partial<Omit<ITestCase, 'id' | 'problemId'>>): Promise<ITestCase>;
   deleteTestCase(testCaseId: string): Promise<void>;
   
   // Submission management
-  submitSolution(submissionData: Omit<ISubmission, 'id' | 'status' | 'result' | 'createdAt'>): Promise<ISubmission>;
-  getSubmission(id: string): Promise<ISubmission | null>;
-  getSubmissionsByUser(userId: string, options?: IPaginationOptions): Promise<IPaginatedResult<ISubmission>>;
-  getSubmissionsByProblem(problemId: string, options?: IPaginationOptions): Promise<IPaginatedResult<ISubmission>>;
-  updateSubmissionResult(submissionId: string, result: ISubmission['result']): Promise<ISubmission>;
+  getSubmissions(problemId: string, options?: IPaginationOptions): Promise<IPaginatedResult<ISubmission>>;
+  getSubmissionById(submissionId: string): Promise<ISubmission | null>;
 }

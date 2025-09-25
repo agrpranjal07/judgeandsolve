@@ -21,15 +21,15 @@ class Problem
   extends Model<ProblemAttributes, ProblemCreationAttributes>
   implements ProblemAttributes
 {
-  public id!: string;
-  public title!: string;
-  public description!: string;
-  public difficulty!: "Easy" | "Medium" | "Hard";
-  public sampleInput!: string;
-  public sampleOutput!: string;
-  public createdBy!: string;
-  public readonly createdAt!: Date;
-  public readonly updatedAt!: Date;
+  declare id: string;
+  declare title: string;
+  declare description: string;
+  declare difficulty: "Easy" | "Medium" | "Hard";
+  declare sampleInput: string;
+  declare sampleOutput: string;
+  declare createdBy: string;
+  declare readonly createdAt: Date;
+  declare readonly updatedAt: Date;
 }
 
 Problem.init(

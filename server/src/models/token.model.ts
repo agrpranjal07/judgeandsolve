@@ -1,18 +1,17 @@
 import { DataTypes, Model } from "sequelize";
 import { sequelize } from "../config/database.js";
-import User from "./user.model.js";
 
-export default class Token extends Model {
-  public id!: string;
-  public userId!: string;
-  public refreshToken!: string;
-  public userAgent!: string | null;
-  public ipAddress!: string | null;
-  public expiresAt!: Date;
+class Token extends Model {
+  declare id: string;
+  declare userId: string;
+  declare refreshToken: string;
+  declare userAgent: string | null;
+  declare ipAddress: string | null;
+  declare expiresAt: Date;
 
   // timestamps!
-  public readonly createdAt!: Date;
-  public readonly updatedAt!: Date;
+  declare readonly createdAt: Date;
+  declare readonly updatedAt: Date;
 }
 
 Token.init(
@@ -26,7 +25,7 @@ Token.init(
       type: DataTypes.UUID,
       allowNull: false,
       references: {
-        model: User,
+        model: 'users', // Use table name instead of model reference
         key: "id",
       },
     },
@@ -54,13 +53,4 @@ Token.init(
   }
 );
 
-// Define the association
-User.hasMany(Token, {
-  foreignKey: "userId",
-  as: "tokens",
-});
-
-Token.belongsTo(User, {
-  foreignKey: "userId",
-  as: "user",
-});
+export default Token;

@@ -7,6 +7,7 @@ interface UserAttributes {
   username: string;
   email: string;
   githubId?: string;
+  googleId?: string;
   password?: string;
   usertype: "Admin" | "Moderator" | "User";
   createdAt?: Date;
@@ -20,16 +21,17 @@ class User
   extends Model<UserAttributes, UserCreationAttributes>
   implements UserAttributes
 {
-  public id!: string;
-  public username!: string;
-  public email!: string;
-  public githubId?: string;
-  public password?: string;
-  public usertype!: "Admin" | "Moderator" | "User";
+  declare id: string;
+  declare username: string;
+  declare email: string;
+  declare githubId?: string;
+  declare googleId?: string;
+  declare password?: string;
+  declare usertype: "Admin" | "Moderator" | "User";
 
   // timestamps!
-  public readonly createdAt!: Date;
-  public readonly updatedAt!: Date;
+  declare readonly createdAt: Date;
+  declare readonly updatedAt: Date;
 
   public async comparePassword(candidatePassword: string): Promise<boolean> {
     if (!this.password) {
@@ -60,6 +62,10 @@ User.init(
       },
     },
     githubId: {
+      type: DataTypes.STRING,
+      unique: true,
+    },
+    googleId: {
       type: DataTypes.STRING,
       unique: true,
     },

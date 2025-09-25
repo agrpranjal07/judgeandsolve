@@ -23,3 +23,4 @@ benchmarks/graphs
 *.pem
 
 dist
+backup

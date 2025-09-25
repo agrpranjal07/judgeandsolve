@@ -1,66 +1,138 @@
-import { Request, Response, NextFunction } from 'express';
-import { AppError } from './AppError.js';
+import type { Request, Response, NextFunction } from 'express';
+import { BaseError } from './DomainErrors.js';
 
-interface ErrorResponse {
-  success: boolean;
-  message: string;
-  error?: {
-    type: string;
-    context?: string;
-    stack?: string;
+export interface ErrorResponse {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    details?: any;
+    timestamp: string;
+    path: string;
+    method: string;
   };
 }
 
 export class ErrorHandler {
-  static handle(error: Error, req: Request, res: Response, next: NextFunction): void {
-    let statusCode = 500;
-    let message = 'Internal server error';
-    let isOperational = false;
-    let context: string | undefined;
-
-    if (error instanceof AppError) {
-      statusCode = error.statusCode;
-      message = error.message;
-      isOperational = error.isOperational;
-      context = error.context;
-    }
-
-    // Log error for debugging (in production, use a proper logger)
-    console.error({
+  /**
+   * Global error handling middleware
+   */
+  static handle = (
+    error: Error,
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): void => {
+    // Log error for debugging
+    console.error('Error:', {
+      name: error.name,
       message: error.message,
       stack: error.stack,
-      statusCode,
-      context,
-      url: req.url,
+      path: req.path,
       method: req.method,
-      timestamp: new Date().toISOString()
+      body: req.body,
+      params: req.params,
+      query: req.query
     });
 
+    if (error instanceof BaseError) {
+      ErrorHandler.handleKnownError(error, req, res);
+    } else {
+      ErrorHandler.handleUnknownError(error, req, res);
+    }
+  };
+
+  /**
+   * Handle known domain errors
+   */
+  private static handleKnownError(
+    error: BaseError,
+    req: Request,
+    res: Response
+  ): void {
     const errorResponse: ErrorResponse = {
       success: false,
-      message
+      error: {
+        code: error.code,
+        message: error.message,
+        details: (error as any).details || undefined,
+        timestamp: new Date().toISOString(),
+        path: req.path,
+        method: req.method
+      }
     };
 
-    // Include additional error details in development
-    if (process.env.NODE_ENV === 'development') {
-      errorResponse.error = {
-        type: error.constructor.name,
-        context,
-        stack: error.stack
-      };
-    }
+    res.status(error.statusCode).json(errorResponse);
+  };
 
-    res.status(statusCode).json(errorResponse);
-  }
+  /**
+   * Handle unknown errors
+   */
+  private static handleUnknownError(
+    error: Error,
+    req: Request,
+    res: Response
+  ): void {
+    const errorResponse: ErrorResponse = {
+      success: false,
+      error: {
+        code: 'INTERNAL_SERVER_ERROR',
+        message: process.env.NODE_ENV === 'production' 
+          ? 'Internal server error' 
+          : error.message,
+        timestamp: new Date().toISOString(),
+        path: req.path,
+        method: req.method
+      }
+    };
 
-  static catchAsync(fn: Function) {
+    res.status(500).json(errorResponse);
+  };
+
+  /**
+   * Handle async route errors
+   */
+  static asyncHandler = (fn: Function) => {
     return (req: Request, res: Response, next: NextFunction) => {
       Promise.resolve(fn(req, res, next)).catch(next);
     };
-  }
+  };
 
-  static notFound(req: Request, res: Response, next: NextFunction): void {
-    const error = new AppError(`Route ${req.originalUrl} not found`, 404);
-    next(error);
+  /**
+   * Handle 404 errors
+   */
+  static notFound = (req: Request, res: Response, next: NextFunction): void => {
+    const errorResponse: ErrorResponse = {
+      success: false,
+      error: {
+        code: 'NOT_FOUND',
+        message: `Route ${req.originalUrl} not found`,
+        timestamp: new Date().toISOString(),
+        path: req.path,
+        method: req.method
+      }
+    };
+
+    res.status(404).json(errorResponse);
+  };
+
+  /**
+   * Validation error helper
+   */
+  static validationError(message: string, details?: string[]): ErrorResponse {
+    return {
+      success: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message,
+        details,
+        timestamp: new Date().toISOString(),
+        path: '',
+        method: ''
+      }
+    };
   }
 }
+
+// Helper function for async route wrapping
+export const asyncHandler = ErrorHandler.asyncHandler;

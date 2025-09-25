@@ -73,11 +73,14 @@ export async function runJudgeJob(job: JudgeJob): Promise<JudgeResult[]> {
       const start = Date.now();
       
       try {
-        output = await execPromise(runCmd, job.timeLimit * 1000 + 1000);
+        const result = await execPromiseWithMemory(runCmd, job.timeLimit * 1000 + 1000);
+        output = result.stdout;
+        memory = result.memory;
         runtime = (Date.now() - start) / 1000;
       } catch (e: any) {
         error = e.message || "Runtime Error";
         runtime = (Date.now() - start) / 1000;
+        memory = e.memory || 0;
       }
 
       // Compare output (normalize whitespace)
@@ -88,7 +91,7 @@ export async function runJudgeJob(job: JudgeJob): Promise<JudgeResult[]> {
         testcaseId: tc.testcaseId,
         passed,
         runtime,
-        memory, // TODO: Implement memory tracking
+        memory, // Memory tracking implemented
         output,
         error: error || undefined,
       });
@@ -106,6 +109,42 @@ function execPromise(cmd: string, timeout: number): Promise<string> {
     exec(cmd, { timeout }, (err, stdout, stderr) => {
       if (err) return reject(stderr || err.message);
       resolve(stdout);
+    });
+  });
+}
+
+function execPromiseWithMemory(cmd: string, timeout: number): Promise<{ stdout: string; memory: number }> {
+  return new Promise((resolve, reject) => {
+    const child = exec(cmd, { timeout }, (err, stdout, stderr) => {
+      if (err) {
+        const error: any = new Error(stderr || err.message);
+        error.memory = memory;
+        return reject(error);
+      }
+      resolve({ stdout, memory });
+    });
+
+    let memory = 0;
+    const pidFile = `/proc/${child.pid}/status`;
+    
+    // Monitor memory usage during execution
+    const memoryInterval = setInterval(async () => {
+      try {
+        if (child.pid) {
+          const status = await fs.readFile(pidFile, 'utf8');
+          const vmRSSMatch = status.match(/VmRSS:\s+(\d+)\s+kB/);
+          if (vmRSSMatch) {
+            const currentMemory = parseInt(vmRSSMatch[1]) / 1024; // Convert to MB
+            memory = Math.max(memory, currentMemory);
+          }
+        }
+      } catch (e) {
+        // Process might have ended or status file not accessible
+      }
+    }, 10);
+
+    child.on('exit', () => {
+      clearInterval(memoryInterval);
     });
   });
 }

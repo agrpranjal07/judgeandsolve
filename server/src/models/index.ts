@@ -8,6 +8,17 @@ import Submission from "./submission.model.js";
 import SubmissionTestcaseResult from "./submission_testcase_result.model.js";
 import AIReview from "./ai_review.model.js";
 
+// Define associations to avoid circular dependencies
+User.hasMany(Token, {
+  foreignKey: "userId",
+  as: "tokens",
+});
+
+Token.belongsTo(User, {
+  foreignKey: "userId",
+  as: "user",
+});
+
 // Export all models for use elsewhere
 export {
   User,

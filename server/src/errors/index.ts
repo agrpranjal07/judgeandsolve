@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { AppError } from './AppError.js';
+import { ApiError } from '../utils/ApiError.js';
 
 interface ErrorResponse {
   success: boolean;
@@ -23,6 +24,11 @@ export class ErrorHandler {
       message = error.message;
       isOperational = error.isOperational;
       context = error.context;
+    } else if (error instanceof ApiError) {
+      // Support legacy ApiError for backwards compatibility
+      statusCode = error.statusCode;
+      message = error.message;
+      isOperational = error.isOperational;
     }
 
     // Log error for debugging (in production, use a proper logger)

@@ -52,14 +52,28 @@ passport.use(
         const email = profile.emails && profile.emails[0]?.value;
         if (!email)
           return done(null, false, { message: "No email from Google profile" });
-        let user = await User.findOne({ where: { email } });
+        
+        // First check if user exists with this googleId
+        let user = await User.findOne({ where: { googleId: profile.id } });
+        
         if (!user) {
-          user = await User.create({
-            username: profile.displayName || email.split("@")[0],
-            email,
-            usertype: "User",
-          });
+          // Check if user exists with this email
+          user = await User.findOne({ where: { email } });
+          
+          if (user) {
+            // Link the Google account to existing user
+            await user.update({ googleId: profile.id });
+          } else {
+            // Create new user
+            user = await User.create({
+              username: profile.displayName || email.split("@")[0],
+              email,
+              googleId: profile.id,
+              usertype: "User",
+            });
+          }
         }
+        
         return done(null, user);
       } catch (err) {
         return done(err as Error, false);
@@ -90,15 +104,28 @@ passport.use(
         }
         if (!email)
           return done(null, false, { message: "No email from GitHub profile" });
-        let user = await User.findOne({ where: { email } });
+        
+        // First check if user exists with this githubId
+        let user = await User.findOne({ where: { githubId: profile.id } });
+        
         if (!user) {
-          user = await User.create({
-            username: profile.username || email.split("@")[0],
-            email,
-            githubId: profile.id,
-            usertype: "User",
-          });
+          // Check if user exists with this email
+          user = await User.findOne({ where: { email } });
+          
+          if (user) {
+            // Link the GitHub account to existing user
+            await user.update({ githubId: profile.id });
+          } else {
+            // Create new user
+            user = await User.create({
+              username: profile.username || email.split("@")[0],
+              email,
+              githubId: profile.id,
+              usertype: "User",
+            });
+          }
         }
+        
         return done(null, user);
       } catch (err) {
         return done(err as Error, false);
