@@ -133,11 +133,58 @@ Content-Type: application/json
 }
 ```
 
-## Judge Service API (Implemented)
+## Judge Service Architecture
 
-#### Code Execution
+### Asynchronous Processing with BullMQ
+
+The judge service uses BullMQ for reliable, asynchronous code execution:
+
+```
+POST /api/v1/submissions → BullMQ Queue → Judge Worker → Judge Service
+                            ↓              ↓             ↓
+                    Job Created     Job Processing    Code Execution
+                       Status         Real-time        Results
+                      "Pending"        Progress        Returned
+```
+
+#### Submit Code (Asynchronous)
 ```http
-POST /judge/execute
+POST /api/v1/submissions
+Authorization: Bearer <token>
+Content-Type: application/json
+
+{
+  "problemId": "problem-uuid",
+  "language": "python", 
+  "code": "def solution():\n    return 'Hello World'"
+}
+```
+
+**Immediate Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "submission": {
+      "id": "submission-uuid",
+      "problemId": "problem-uuid", 
+      "userId": "user-uuid",
+      "language": "python",
+      "code": "...",
+      "status": "Pending", 
+      "queuePosition": 3,
+      "createdAt": "2025-09-25T10:30:00Z"
+    }
+  }
+}
+```
+
+#### Judge Service API (Internal)
+
+*Note: This endpoint is called internally by BullMQ workers, not directly by clients.*
+
+```http
+POST /judge
 Content-Type: application/json
 
 {
@@ -153,9 +200,14 @@ Content-Type: application/json
 ## Future API Enhancements
 
 ### Real-time Features (Planned)
-- WebSocket endpoints for live submission status
-- Server-sent events for notifications
+- WebSocket endpoints for live submission status updates
+- Server-sent events for notifications  
 - Real-time leaderboards and contests
+
+### Queue Management & Monitoring
+- **BullMQ Dashboard**: Available at `/admin/queues` for monitoring job processing
+- **Queue Statistics API**: Job completion rates, average processing time
+- **Priority Queue Management**: Premium user priority settings
 
 ### Advanced Analytics API (Planned)  
 - User performance metrics
@@ -166,6 +218,7 @@ Content-Type: application/json
 - User management endpoints
 - Problem moderation tools
 - System health monitoring
+- Queue management and job retry controls
 
 ---
 
@@ -272,13 +325,33 @@ Content-Type: application/json
 }
 ```
 
-#### Get Submission Results
+#### Get Submission Status (Polling)
 ```http
 GET /api/v1/submissions/:id
 Authorization: Bearer <token>
 ```
 
-**Response:**
+**Response (Processing):**
+```json
+{
+  "success": true,
+  "data": {
+    "submission": {
+      "id": "submission-uuid",
+      "status": "Running",
+      "progress": {
+        "testCasesCompleted": 3,
+        "totalTestCases": 10,
+        "currentTestCase": "Basic test case #4"
+      },
+      "queuePosition": 0,
+      "processingStartedAt": "2025-09-25T10:30:15Z"
+    }
+  }
+}
+```
+
+**Response (Completed):**
 ```json
 {
   "success": true,
@@ -289,6 +362,7 @@ Authorization: Bearer <token>
       "verdict": "Accepted",
       "executionTime": 245,
       "memoryUsed": 1024,
+      "completedAt": "2025-09-25T10:30:45Z",
       "testCaseResults": [
         {
           "testcaseId": "tc1",
@@ -297,6 +371,7 @@ Authorization: Bearer <token>
           "memoryUsed": 512,
           "output": "expected output"
         }
+      ]
       ]
     }
   }

@@ -5,7 +5,7 @@
 ### Prerequisites (Recommended Versions)
 - **Node.js** v18.17+ (LTS for stability)
 - **PostgreSQL** 15+ (or NeonDB managed instance)
-- **Redis** 7+ (for session storage and job queues)
+- **Redis** 7+ (required for BullMQ job queue and session storage)
 - **Git** latest version
 - **Docker** 24+ (for consistent development environment)
 
@@ -90,8 +90,13 @@ OAUTH_GOOGLE_CLIENT_SECRET=your-google-client-secret
 # AI Service (Future Integration)
 GEMINI_API_KEY=your-gemini-api-key
 
-# Redis (for sessions and job queue)
+# Redis (for sessions and BullMQ job queue)
 REDIS_URL=redis://localhost:6379
+
+# BullMQ Configuration
+BULLMQ_REDIS_HOST=localhost  
+BULLMQ_REDIS_PORT=6379
+BULLMQ_CONCURRENCY=5  # Number of concurrent judge workers
 ```
 
 **`judge-service/.env`:**
@@ -153,6 +158,9 @@ npm run build        # TypeScript compilation
 npm run start        # Production mode
 npm test             # Run test suite
 npm run db:migrate   # Run database migrations
+
+# BullMQ Queue Management
+npm run queue:dashboard  # Start Bull Dashboard (planned)
 ```
 
 ### Judge Service Development
@@ -161,6 +169,40 @@ cd judge-service
 npm run dev          # Development mode
 npm run build        # TypeScript compilation
 npm test             # Unit tests for code execution
+```
+
+### BullMQ Development & Monitoring
+
+#### Queue Dashboard Access
+- **URL**: `http://localhost:4000/admin/queues`
+- **Purpose**: Monitor job processing, retry failed jobs, view queue statistics
+- **Authentication**: Admin role required in production
+
+#### BullMQ CLI Commands
+```bash
+# Monitor queue status
+curl http://localhost:4000/api/v1/admin/queue-stats
+
+# Retry failed jobs (admin endpoint)
+curl -X POST http://localhost:4000/api/v1/admin/retry-failed-jobs
+
+# Queue health check
+curl http://localhost:4000/api/v1/health/queue
+```
+
+#### Development with BullMQ
+```bash
+# Redis must be running for queue functionality
+redis-server
+
+# View queue logs in real-time
+tail -f server/logs/bullmq.log
+
+# Test submission processing
+curl -X POST http://localhost:4000/api/v1/submissions \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"problemId":"test-id","language":"python","code":"print(\"hello\")"}'
 ```
 
 ## Testing Strategy Goals

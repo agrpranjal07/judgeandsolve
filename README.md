@@ -33,14 +33,14 @@
 ## 🏗️ **Architecture**
 
 ```
-Frontend (Vercel) → Main Server (Express + Clean Arch) → Judge Service (Microservice)
-                             ↓
-                    PostgreSQL (NeonDB)
+Frontend (Vercel) → AWS EC2 (Express + Judge Service) → NeonDB PostgreSQL
+                                ↓
+                        Redis Queue (BullMQ)
 ```
 
 **Design Patterns**: Repository Pattern, Clean Architecture, Microservices  
 **Security**: JWT Authentication, Input Validation, SQL Injection Protection  
-**Scalability**: Microservice Architecture, Cloud Database, Container Ready
+**Current Deployment**: Single EC2 Instance + Vercel, Container Ready for Scaling
 
 ---
 
@@ -92,7 +92,7 @@ Express.js • TypeScript • Clean Architecture • Repository Pattern • JWT 
 PostgreSQL • Sequelize ORM • NeonDB (Cloud) • 9 Tables with Relationships
 
 ### **Infrastructure**
-Docker • AWS EC2 • Vercel • Nginx • SSL/TLS • Microservices
+Docker • AWS EC2 • AWS ECR • Vercel • Nginx • NeonDB • Redis
 
 ### **Supported Languages**
 Python 3 • C++ (g++) • JavaScript (Node.js)
@@ -113,10 +113,12 @@ Python 3 • C++ (g++) • JavaScript (Node.js)
 - ✅ Responsive UI with modern design
 
 ### **What's Next**
+- 🔄 CI/CD Pipeline with GitHub Actions
+- 🔄 Auto-scaling and Load Balancing
+- 🔄 Advanced Monitoring and Observability
 - 🔄 AI-powered code reviews
 - 🔄 Real-time submission updates  
 - 🔄 Performance optimization
-- 🔄 Comprehensive testing suite
 
 ---
 

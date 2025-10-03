@@ -21,6 +21,7 @@ export const useDashboard = () => {
       setIsLoading(true);
       try {
         const data = await dashboardService.getDashboardData(user.username);
+        console.log("Dashboard data:", data);
         setRecentSubmissions(data.recentSubmissions);
         setUserStats(data.userStats);
       } catch (err) {

@@ -23,7 +23,6 @@ submissionRouter.post("/", authenticateJWT, (req, res, next) => {
   submissionController.submitCode(req as any, res, next);
 });
 submissionRouter.get("/", authenticateJWT, submissionController.listUserSubmissions);
-submissionRouter.get("/:id", authenticateJWT, submissionController.getSubmissionById);
 submissionRouter.post("/review/:id", authenticateJWT, (req, res, next) => {
   // Manually validate and call controller
   submissionController.setSubmissionReviewNote(req as any, res, next);
@@ -32,12 +31,12 @@ submissionRouter.post("/review/:id", authenticateJWT, (req, res, next) => {
 // Problem-specific submission routes
 submissionRouter.get("/problems/:problemId", authenticateJWT, submissionController.getProblemSubmissions);
 
-submissionRouter.get("/recent", authenticateJWT, (req, res) => {
-  res.json({ success: true, message: 'Get recent submissions endpoint' });
-});
+submissionRouter.get("/recentSubmissions", authenticateJWT, submissionController.getRecentSubmissions);
 
 submissionRouter.get("/users/solved-problems", authenticateJWT, (req, res) => {
   res.json({ success: true, message: 'Get user solved problems endpoint' });
 });
+
+submissionRouter.get("/:id", authenticateJWT, submissionController.getSubmissionById);
 
 export default submissionRouter; 

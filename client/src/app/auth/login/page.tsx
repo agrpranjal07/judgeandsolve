@@ -93,7 +93,11 @@ const LoginPage = () => {
       const { accessToken } = loginResponse.data.data;
       setAccessToken(accessToken);
 
-      const { data:{data: userProfile} } = await api.get('/auth/me');
+      const { data:{data: userProfile} } = await api.get('/auth/me',{
+        headers: {
+          Authorization: `Bearer ${accessToken}`
+        }
+      });
       setUser(userProfile);
 
       toast({

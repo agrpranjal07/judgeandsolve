@@ -1,0 +1,1 @@
+-Google SignUp works but Sign In not also the redirect to google auth is not smooth to be checked

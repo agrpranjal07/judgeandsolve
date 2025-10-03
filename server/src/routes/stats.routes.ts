@@ -12,7 +12,7 @@ const statsRouter = express.Router();
 // Public routes
 statsRouter.get('/platform', statsController.getPlatformStats);
 statsRouter.get('/leaderboard', statsController.getLeaderboard);
-statsRouter.get('/users/:userId', statsController.getUserStats);
+statsRouter.get('/users/:username', statsController.getUserIdByUserName, statsController.getUserStats);
 statsRouter.get('/problems/:problemId', statsController.getProblemStats);
 
 // Protected routes

@@ -57,6 +57,17 @@ export class StatsService implements IStatsService {
       throw new DatabaseError('Failed to retrieve platform statistics', error as Error);
     }
   }
+  /**
+   * Get user ID by username
+   */
+  async getUserIdByUserName(username: string): Promise<string | null> {
+    try {
+      const user = await UserModel.findOne({ where: { username } });
+      return user ? user.id : null;
+    } catch (error) {
+      throw new DatabaseError('Failed to retrieve user ID', error as Error);
+    }
+  }
 
   /**
    * Get user statistics

@@ -39,6 +39,12 @@ authRouter.post("/logout",
   authController.logout
 );
 
+authRouter.post("/refresh",
+  (req, res, next) => {
+    return authController.refresh(req as any, res, next);
+  }
+);
+
 // OAuth routes
 authRouter.get("/github", 
   passport.authenticate("github", { scope: ["user:email"] })
@@ -87,7 +93,7 @@ authRouter.get("/google/callback",
 // Protected routes
 authRouter.get("/me", 
   authenticateJWT, 
-  authController.getProfile
+  authController.getMe
 );
 
 authRouter.put("/profile", 

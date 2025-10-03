@@ -91,10 +91,26 @@ JudgeAndSolve aims to implement Clean Architecture principles with microservice 
 
 1. **User submits code** through frontend Monaco Editor
 2. **Backend validates** submission and stores in database
-3. **Judge service called** via HTTP API with code + test cases
-4. **Judge executes code** in isolated environment (Docker containers)
-5. **Results processed** and stored with submission record
-6. **Frontend displays** results with test case pass/fail status
+3. **Submission queued** using BullMQ for asynchronous processing
+4. **BullMQ worker** processes job and calls judge service with code + test cases
+5. **Judge executes code** in isolated environment (Docker containers)
+6. **Results processed** by worker and stored with submission record
+7. **Frontend displays** results with test case pass/fail status
+
+### Queue Management with BullMQ
+
+```
+Frontend → Main Server → BullMQ Queue → Judge Worker → Judge Service
+    ↓           ↓             ↓             ↓            ↓
+Database ← Update Status ← Job Progress ← Execution ← Code + Tests
+```
+
+**BullMQ Features Used:**
+- **Priority Queuing**: Higher priority for premium users or urgent submissions
+- **Job Retries**: Automatic retry with exponential backoff for failed executions
+- **Progress Tracking**: Real-time updates on submission processing status
+- **Concurrent Processing**: Multiple workers handling submissions simultaneously
+- **Failed Job Recovery**: Dead letter queue for manual intervention on persistent failures
 
 ### Future Architecture Refinements (Goals)
 
@@ -115,7 +131,7 @@ JudgeAndSolve aims to implement Clean Architecture principles with microservice 
 - **CQRS**: For complex query optimization
 
 #### 4. **Caching Strategy Implementation**
-- **Redis Integration**: Session management and query caching
+- **Redis Integration**: Session management and BullMQ job queue backend
 - **Application-Level Caching**: Expensive computation results
 - **CDN Integration**: Static asset optimization
 
@@ -142,8 +158,8 @@ JudgeAndSolve aims to implement Clean Architecture principles with microservice 
 
 ### Infrastructure Technology Choices
 - **Docker**: Containerization for consistent deployments
-- **Redis**: Session storage and job queue management
-- **BullMQ**: Reliable job processing for judge service
+- **Redis**: Session storage and BullMQ queue backend
+- **BullMQ**: Reliable job processing for asynchronous code execution
 - **Vercel**: Frontend hosting with automatic deployments
 
 ## Security Architecture Goals

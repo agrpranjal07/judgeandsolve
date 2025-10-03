@@ -141,7 +141,6 @@ export class SubmissionController {
       }
 
       const submissions = await this.submissionService.getRecentSubmissions(limit);
-
       const response = SuccessResponseFormatter.format(
         'Recent submissions retrieved successfully',
         { submissions, total: submissions.length }

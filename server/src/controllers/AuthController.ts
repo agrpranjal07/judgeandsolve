@@ -59,21 +59,27 @@ export class AuthController {
         password
       });
 
-      const response = SuccessResponseFormatter.format(
-        'User registered successfully',
-        {
-          user: {
-            id: result.user.id,
-            username: result.user.username,
-            email: result.user.email,
-            usertype: result.user.usertype
-          },
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken
-        }
-      );
-
-      res.status(201).json(response);
+        // Set refresh token as HTTP-only cookie
+        res.cookie("refreshToken", result.refreshToken, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "strict",
+          path: "/api/v1/auth",
+          maxAge: 7 * 24 * 60 * 60 * 1000
+        });
+        const response = SuccessResponseFormatter.format(
+          'User registered successfully',
+          {
+            user: {
+              id: result.user.id,
+              username: result.user.username,
+              email: result.user.email,
+              usertype: result.user.usertype
+            },
+            accessToken: result.accessToken
+          }
+        );
+        res.status(201).json(response);
     } catch (error) {
       if (error instanceof DomainError) {
         const errorResponse = ErrorResponseFormatter.format(error);
@@ -104,21 +110,27 @@ export class AuthController {
         ipAddress
       });
 
-      const response = SuccessResponseFormatter.format(
-        'Login successful',
-        {
-          user: {
-            id: result.user.id,
-            username: result.user.username,
-            email: result.user.email,
-            usertype: result.user.usertype
-          },
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken
-        }
-      );
-
-      res.status(200).json(response);
+        // Set refresh token as HTTP-only cookie
+        res.cookie("refreshToken", result.refreshToken, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "strict",
+          path: "/api/v1/auth",
+          maxAge: 7 * 24 * 60 * 60 * 1000
+        });
+        const response = SuccessResponseFormatter.format(
+          'Login successful',
+          {
+            user: {
+              id: result.user.id,
+              username: result.user.username,
+              email: result.user.email,
+              usertype: result.user.usertype
+            },
+            accessToken: result.accessToken
+          }
+        );
+        res.status(200).json(response);
     } catch (error) {
       if (error instanceof DomainError) {
         const errorResponse = ErrorResponseFormatter.format(error);
@@ -134,22 +146,25 @@ export class AuthController {
    */
   refresh = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { refreshToken } = req.body;
-
+      const refreshToken = req.cookies.refreshToken;
       if (!refreshToken) {
         throw new ValidationError('Refresh token is required');
       }
-
       const result = await this.authService.refreshToken(refreshToken);
-
+      // Rotate refresh token
+      res.cookie("refreshToken", result.refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/api/v1/auth",
+        maxAge: 7 * 24 * 60 * 60 * 1000
+      });
       const response = SuccessResponseFormatter.format(
         'Token refreshed successfully',
         {
-          accessToken: result.accessToken,
-          refreshToken: result.refreshToken
+          accessToken: result.accessToken
         }
       );
-
       res.status(200).json(response);
     } catch (error) {
       if (error instanceof DomainError) {
@@ -166,14 +181,12 @@ export class AuthController {
    */
   logout = async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const { refreshToken } = req.body;
-
+      const refreshToken = req.cookies.refreshToken;
       if (!refreshToken) {
         throw new ValidationError('Refresh token is required');
       }
-
       await this.authService.logout(refreshToken);
-
+      res.clearCookie("refreshToken", { path: "/api/v1/auth" });
       const response = SuccessResponseFormatter.format('Logout successful');
       res.status(200).json(response);
     } catch (error) {

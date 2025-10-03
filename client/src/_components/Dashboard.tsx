@@ -32,6 +32,8 @@ export default function Dashboard() {
               tags={["Arrays", "Strings", "DP"]}
               actionText="Browse Problems"
               onAction={() => router.push("/problems")}
+              isLoading={isLoading}
+              list={[]}
             />
             <DashboardCard
               icon={<Clock className="text-violet-600" />}
@@ -48,6 +50,7 @@ export default function Dashboard() {
               stats={userStats}
               onAction={() => router.push("/me")}
               isLoading={isLoading}
+              list={[]}
             />
           </div>
         

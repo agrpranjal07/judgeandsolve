@@ -8,6 +8,10 @@ export interface IStatsService {
     totalSubmissions: number;
     activeUsers: number;
   }>;
+  /**
+   * Get user ID by username
+   */
+  getUserIdByUserName(username: string): Promise<string | null>;
 
   /**
    * Get user statistics

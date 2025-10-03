@@ -1,16 +1,23 @@
 # Deployment Guide
 
-## Target Production Architecture
+## Current Production Architecture
 
 ```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Frontend      │    │   Main Server   │    │  Judge Service  │
-│   (Vercel)      │────│   (AWS EC2)     │────│   (AWS EC2)     │
-│                 │    │                 │    │                 │
-│ judgeandsolve.  │    │ Docker + Nginx  │    │ Docker + Nginx  │
-│ me              │    │ SSL + Security  │    │ Port 4001       │
-└─────────────────┘    └─────────────────┘    └─────────────────┘
-                                │                      
+┌─────────────────┐    ┌─────────────────────────────────────┐
+│   Frontend      │    │        AWS EC2 Instance             │
+│   (Vercel)      │────│  ┌─────────────┐ ┌─────────────────┐ │
+│                 │    │  │ Express     │ │  Judge Service  │ │
+│ judgeandsolve.  │    │  │ Server      │ │  (Port 4001)    │ │
+│ me              │    │  │ (Port 4000) │ │                 │ │
+└─────────────────┘    │  └─────────────┘ └─────────────────┘ │
+                       │           │                         │
+                       │    ┌─────────────┐                  │
+                       │    │   Nginx     │                  │
+                       │    │ Reverse     │                  │
+                       │    │   Proxy     │                  │
+                       │    └─────────────┘                  │
+                       └─────────────────────────────────────┘
+                                      │                      
                        ┌─────────────────┐              
                        │     NeonDB      │              
                        │   PostgreSQL    │              
@@ -18,72 +25,131 @@
                        └─────────────────┘              
 ```
 
-## Frontend Deployment Goals
+## Current Deployment Status
 
-### Target: Production-Ready React App
-- **Platform**: Vercel (current) or AWS CloudFront + S3
-- **Domain**: Custom domain with SSL certificate
-- **Performance**: CDN optimization, asset compression
-- **Environment**: Proper environment variable management
-- **Monitoring**: Error tracking with Sentry or similar
+### ✅ **Working Components**
+- **Frontend**: Deployed on Vercel with custom domain
+- **Backend**: Single EC2 instance with Docker containers
+- **Database**: NeonDB PostgreSQL (managed cloud database)
+- **Container Registry**: AWS ECR for Docker images
+- **Reverse Proxy**: Nginx for request routing
+- **Queue System**: Redis + BullMQ running on EC2
 
-### Environment Configuration Goals
+### 🚧 **In Progress**
+- **SSL Certificate**: Let's Encrypt integration
+- **Environment Configuration**: Production vs development configs
+- **Process Management**: PM2 for application monitoring
+- **Basic Logging**: Winston for application logs
+
+## Frontend Deployment (Current)
+
+### Platform: Vercel
+- **Domain**: judgeandsolve.me ✅
+- **SSL**: Automatic HTTPS ✅ 
+- **CDN**: Global edge network ✅
+- **Build**: Automatic on git push ✅
+- **Environment Variables**: Configured ✅
+
+### Current Environment Configuration
 ```bash
-# Production
+# Production (Vercel)
 NEXT_PUBLIC_API_BASE_URL=https://api.judgeandsolve.me/api/v1
 NEXT_PUBLIC_ENVIRONMENT=production
 
-# Staging  
-NEXT_PUBLIC_API_BASE_URL=https://staging-api.judgeandsolve.me/api/v1
-NEXT_PUBLIC_ENVIRONMENT=staging
+# Development
+NEXT_PUBLIC_API_BASE_URL=http://localhost:4000/api/v1
+NEXT_PUBLIC_ENVIRONMENT=development
 ```
 
-### Deployment Automation Goals
+## Backend Deployment (Current)
+
+### Platform: AWS EC2 Single Instance
+- **Instance Type**: t3.medium (2 vCPU, 4GB RAM)
+- **Operating System**: Ubuntu 22.04 LTS
+- **Container Runtime**: Docker + Docker Compose
+- **Reverse Proxy**: Nginx
+- **Process Manager**: PM2 (planned)
+- **Container Registry**: AWS ECR
+
+### Current Deployment Process
+
+#### 1. Manual Deployment Steps
 ```bash
-# Automated deployment pipeline
-- GitHub Actions for CI/CD
+# 1. Build Docker images locally
+docker build -t judgeandsolve-server ./server
+docker build -t judgeandsolve-judge ./judge-service
+
+# 2. Tag and push to ECR
+aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin your-account.dkr.ecr.ap-south-1.amazonaws.com
+
+docker tag judgeandsolve-server:latest your-account.dkr.ecr.ap-south-1.amazonaws.com/judgeandsolve-server:latest
+docker tag judgeandsolve-judge:latest your-account.dkr.ecr.ap-south-1.amazonaws.com/judgeandsolve-judge:latest
+
+docker push your-account.dkr.ecr.ap-south-1.amazonaws.com/judgeandsolve-server:latest  
+docker push your-account.dkr.ecr.ap-south-1.amazonaws.com/judgeandsolve-judge:latest
+
+# 3. Deploy on EC2
+ssh -i your-key.pem ubuntu@your-ec2-ip
+docker pull your-account.dkr.ecr.ap-south-1.amazonaws.com/judgeandsolve-server:latest
+docker pull your-account.dkr.ecr.ap-south-1.amazonaws.com/judgeandsolve-judge:latest
+docker-compose up -d
+```
+
+#### 2. Current Server Configuration
+```bash
+# EC2 Instance Setup
+- Ubuntu 22.04 LTS
+- Docker & Docker Compose installed
+- Nginx reverse proxy configured
+- Security Group: HTTP (80), HTTPS (443), SSH (22)
+- Redis server for BullMQ queue
+```
+
+#### 3. Production Environment Variables
+```bash
+# Server .env
+NODE_ENV=production
+PORT=4000
+DATABASE_URL=your-neondb-connection-string
+JWT_SECRET=your-production-jwt-secret
+REDIS_URL=redis://localhost:6379
+
+# Judge Service .env  
+NODE_ENV=production
+PORT=4001
+```
+
+## Future Production Enhancements
+
+### Phase 1: Automation & CI/CD
+```bash
+# GitHub Actions workflow for:
 - Automated testing on PR
-- Environment-specific deployments
-- Rollback capabilities
+- Docker image building  
+- ECR deployment
+- EC2 deployment automation
+- Health checks and rollback
 ```
 
-## Backend Deployment Goals
-
-### Target Production Infrastructure
-
-#### 1. Container Orchestration Strategy
+### Phase 2: Scalability & Reliability
 ```bash
-# Goal: Container orchestration with Docker Swarm or Kubernetes
-# Option 1: Docker Swarm (simpler, current target)
-# Option 2: EKS (enterprise-scale future goal)
-
-# Target instance: t3.large (2 vCPUs, 8GB RAM)
-# OS: Ubuntu 22.04 LTS with security hardening
-# Security Groups: HTTP/HTTPS + SSH + custom ports with IP restrictions
+# Infrastructure improvements:
+- Application Load Balancer
+- Auto Scaling Groups
+- Multi-AZ deployment
+- RDS for database (if needed)
+- ElastiCache for Redis clustering
 ```
 
-#### 2. Production Security Goals
+### Phase 3: Monitoring & Observability
 ```bash
-# SSL Certificate automation with Let's Encrypt
-# Nginx configuration with security headers  
-# Firewall rules and fail2ban protection
-# Log aggregation with CloudWatch or ELK stack
-# Automated backup and disaster recovery
+# Advanced monitoring:
+- AWS CloudWatch integration
+- Sentry error tracking
+- ELK stack for log aggregation
+- Custom metrics and dashboards
+- Automated alerts and notifications
 ```
-
-#### 3. Database Strategy
-```bash
-# Current: NeonDB (managed PostgreSQL)
-# Backup: Automated daily backups
-# Scaling: Read replicas for performance
-# Security: SSL connections, IP whitelisting
-sudo apt install awscli -y
-```
-
-#### 3. Configure AWS ECR
-```bash
-# Login to ECR
-aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 471112932256.dkr.ecr.ap-south-1.amazonaws.com
 
 # Create repositories
 aws ecr create-repository --repository-name judgeandsolve-server

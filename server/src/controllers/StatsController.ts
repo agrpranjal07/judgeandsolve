@@ -9,6 +9,7 @@ import {
 // Define interface for service we'll need
 interface IStatsService {
   getPlatformStats(): Promise<any>;
+  getUserIdByUserName(username: string): Promise<string | null>;
   getUserStats(userId: string): Promise<any>;
   getProblemStats(problemId: string): Promise<any>;
   getLeaderboard(options: any): Promise<any>;
@@ -32,6 +33,30 @@ export class StatsController {
       );
 
       res.status(200).json(response);
+    } catch (error) {
+      if (error instanceof DomainError) {
+        const errorResponse = ErrorResponseFormatter.format(error);
+        return res.status(error.statusCode).json(errorResponse);
+      }
+      next(error);
+    }
+  };
+  /**
+   * Middleware to get userId by username param
+   * GET /api/v1/stats/users/:username
+   * Public endpoint
+   */
+  getUserIdByUserName = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { username } = req.params;
+      const userId = await this.statsService.getUserIdByUserName(username);
+
+      if (!userId) {
+        throw new ValidationError('User not found');
+      }
+
+      req.params.userId = userId;
+      next();
     } catch (error) {
       if (error instanceof DomainError) {
         const errorResponse = ErrorResponseFormatter.format(error);

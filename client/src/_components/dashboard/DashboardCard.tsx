@@ -82,7 +82,7 @@ export const DashboardCard: React.FC<DashboardCardProps> = ({
           </div>
         )}
         
-        {list && !isLoading && (
+        {list && list.length > 0 && !isLoading && (
           <ul className="space-y-3">
             {list.map((s, i) => (
               <li key={i} className="flex items-center justify-between border-b border-border/30 pb-2">
@@ -98,7 +98,7 @@ export const DashboardCard: React.FC<DashboardCardProps> = ({
           </ul>
         )}
         
-        {list && isLoading && (
+        {list && list.length > 0 && isLoading && (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
               <div key={i} className="flex justify-between items-center border-b border-border/30 pb-2">
