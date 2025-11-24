@@ -68,13 +68,7 @@ export const CreateTagSchema = z.object({
   name: z.string()
     .min(2, 'Tag name must be at least 2 characters')
     .max(50, 'Tag name must be less than 50 characters')
-    .regex(/^[a-zA-Z0-9\-_\s]+$/, 'Tag name can only contain letters, numbers, hyphens, underscores, and spaces'),
-  description: z.string()
-    .max(500, 'Description must be less than 500 characters')
-    .optional(),
-  color: z.string()
-    .regex(/^#[0-9A-Fa-f]{6}$/, 'Color must be a valid hex color')
-    .optional()
+    .regex(/^[a-zA-Z0-9\-_\s]+$/, 'Tag name can only contain letters, numbers, hyphens, underscores, and spaces')
 });
 
 export const UpdateTagSchema = z.object({
@@ -82,12 +76,6 @@ export const UpdateTagSchema = z.object({
     .min(2, 'Tag name must be at least 2 characters')
     .max(50, 'Tag name must be less than 50 characters')
     .regex(/^[a-zA-Z0-9\-_\s]+$/, 'Tag name can only contain letters, numbers, hyphens, underscores, and spaces')
-    .optional(),
-  description: z.string()
-    .max(500, 'Description must be less than 500 characters')
-    .optional(),
-  color: z.string()
-    .regex(/^#[0-9A-Fa-f]{6}$/, 'Color must be a valid hex color')
     .optional()
 });
 

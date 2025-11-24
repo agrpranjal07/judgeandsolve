@@ -21,8 +21,10 @@ export class LoginDTO extends BaseDTO {
 
     if (!this.password) {
       this.addError('Password is required');
-    } else if (this.password.length < 6) {
-      this.addError('Password must be at least 6 characters');
+    } else if (this.password.length < 8) {
+      this.addError('Password must be at least 8 characters');
+    } else if (this.password.length > 128) {
+      this.addError('Password must be less than 128 characters');
     }
 
     return !this.hasErrors();
@@ -60,8 +62,14 @@ export class RegisterDTO extends BaseDTO {
       this.addError('Password must be at least 8 characters with uppercase, lowercase, and number');
     }
 
-    if (this.username && (this.username.length < 3 || this.username.length > 20)) {
-      this.addError('Username must be between 3 and 20 characters');
+    if (this.username) {
+      if (this.username.length < 3) {
+        this.addError('Username must be at least 3 characters');
+      } else if (this.username.length > 50) {
+        this.addError('Username must be less than 50 characters');
+      } else if (!/^[a-zA-Z0-9_]+$/.test(this.username)) {
+        this.addError('Username can only contain letters, numbers, and underscores');
+      }
     }
 
     return !this.hasErrors();

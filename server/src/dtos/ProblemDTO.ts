@@ -25,36 +25,43 @@ export class CreateProblemDTO extends BaseDTO {
 
     if (!this.title) {
       this.addError('Title is required');
-    } else if (this.title.length < 5 || this.title.length > 100) {
-      this.addError('Title must be between 5 and 100 characters');
+    } else if (this.title.length < 5) {
+      this.addError('Title must be at least 5 characters');
+    } else if (this.title.length > 200) {
+      this.addError('Title must be less than 200 characters');
     }
 
     if (!this.description) {
       this.addError('Description is required');
-    } else if (this.description.length < 20) {
-      this.addError('Description must be at least 20 characters');
+    } else if (this.description.length < 50) {
+      this.addError('Description must be at least 50 characters');
+    } else if (this.description.length > 10000) {
+      this.addError('Description must be less than 10000 characters');
     }
 
     if (!this.difficulty) {
       this.addError('Difficulty is required');
-    } else if (!['easy', 'medium', 'hard'].includes(this.difficulty.toLowerCase())) {
-      this.addError('Difficulty must be easy, medium, or hard');
+    } else if (!['Easy', 'Medium', 'Hard'].includes(this.difficulty)) {
+      this.addError('Difficulty must be Easy, Medium, or Hard');
     }
 
-    if (!this.category) {
-      this.addError('Category is required');
+    if (this.timeLimit !== undefined && (!ValidationUtils.isPositiveInteger(this.timeLimit) || this.timeLimit < 1 || this.timeLimit > 10)) {
+      this.addError('Time limit must be between 1 and 10 seconds');
     }
 
-    if (this.timeLimit !== undefined && (!ValidationUtils.isPositiveInteger(this.timeLimit) || this.timeLimit > 10000)) {
-      this.addError('Time limit must be a positive integer less than 10000ms');
+    if (this.memoryLimit !== undefined && (!ValidationUtils.isPositiveInteger(this.memoryLimit) || this.memoryLimit < 1 || this.memoryLimit > 512)) {
+      this.addError('Memory limit must be between 1 and 512 MB');
     }
 
-    if (this.memoryLimit !== undefined && (!ValidationUtils.isPositiveInteger(this.memoryLimit) || this.memoryLimit > 512)) {
-      this.addError('Memory limit must be a positive integer less than 512MB');
-    }
-
-    if (this.tags && this.tags.length > 10) {
-      this.addError('Maximum 10 tags allowed');
+    if (this.tags) {
+      if (this.tags.length > 10) {
+        this.addError('Maximum 10 tags allowed');
+      }
+      for (const tag of this.tags) {
+        if (!/^[0-9a-fA-F-]{36}$/.test(tag)) {
+          this.addError('Invalid tag ID');
+        }
+      }
     }
 
     return !this.hasErrors();
@@ -78,12 +85,14 @@ export class SubmitSolutionDTO extends BaseDTO {
 
     if (!this.problemId) {
       this.addError('Problem ID is required');
+    } else if (!/^[0-9a-fA-F-]{36}$/.test(this.problemId)) {
+      this.addError('Invalid problem ID format');
     }
 
     if (!this.code) {
       this.addError('Code is required');
-    } else if (this.code.length < 10) {
-      this.addError('Code must be at least 10 characters');
+    } else if (this.code.length < 1) {
+      this.addError('Code must be at least 1 character');
     } else if (this.code.length > 50000) {
       this.addError('Code cannot exceed 50,000 characters');
     }

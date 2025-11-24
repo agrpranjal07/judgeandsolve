@@ -8,17 +8,8 @@ import {
   DomainError
 } from '../errors/UnifiedErrors.js';
 import { z } from 'zod';
+import { CreateTagSchema, UpdateTagSchema } from '../validation/schemas/ProblemSchemas.js';
 
-// Validation schemas
-const CreateTagSchema = z.object({
-  name: z.string().min(1, 'Tag name is required').max(50, 'Tag name too long')
-});
-
-const UpdateTagSchema = z.object({
-  name: z.string().min(1, 'Tag name is required').max(50, 'Tag name too long').optional()
-}).refine(data => Object.keys(data).length > 0, {
-  message: "At least one field must be provided for update"
-});
 
 type CreateTagRequest = z.infer<typeof CreateTagSchema>;
 type UpdateTagRequest = z.infer<typeof UpdateTagSchema>;
@@ -101,7 +92,7 @@ export class TagController {
    * Requires: Moderator, Admin
    */
   createTag = async (
-    req: ValidatedRequest<CreateTagRequest>,
+  req: Request,
     res: Response,
     next: NextFunction
   ) => {
@@ -112,8 +103,9 @@ export class TagController {
         throw new ForbiddenError('Moderator or Admin access required');
       }
 
+      const validatedReq = req as ValidatedRequest<CreateTagRequest>;
       const tag = await this.tagService.createTag({
-        name: req.validatedData.name
+        name: validatedReq.validatedData.name
       });
 
       const response = SuccessResponseFormatter.format(
@@ -137,7 +129,7 @@ export class TagController {
    * Requires: Moderator, Admin
    */
   updateTag = async (
-    req: ValidatedRequest<UpdateTagRequest>,
+  req: Request,
     res: Response,
     next: NextFunction
   ) => {
@@ -153,8 +145,9 @@ export class TagController {
         throw new ValidationError('Tag ID is required');
       }
 
+      const validatedReq = req as ValidatedRequest<UpdateTagRequest>;
       const updatedTag = await this.tagService.updateTag(id, {
-        name: req.validatedData.name
+        name: validatedReq.validatedData.name
       });
 
       const response = SuccessResponseFormatter.format(
