@@ -16,13 +16,25 @@ Features secure code execution with microservice architecture and cloud deployme
 - **Judge System**: Microservice architecture with dedicated judge service for scalability
 - **Real-time Results**: Live submission tracking and test case results
 - **AI Code Review**: Powered by Google Gemini API for code analysis and feedback
-- **Leaderboard**: User rankings based on weighted scoring system
+- **Leaderboard**: User rankings based on a weighted scoring system
 - **Statistics**: User performance analytics and submission history
 - **Admin Dashboard**: Problem and user management capabilities
 - **Responsive Design**: Mobile-friendly interface with Tailwind CSS
 
 ---
 
+## 🧠 Engineering Challenges & Solutions
+
+### 1. Preventing "Fork Bombs" & Remote Code Execution
+Allowing users to run C++ code is a security nightmare. Standard Docker containers aren't enough.
+- **Solution:** I implemented strict **Linux cgroups** constraints to cap CPU usage at 0.5 cores and RAM at 256MB per container.
+- **Process Isolation:** Disabled network access (`network_mode: none`) for worker containers to prevent data exfiltration.
+
+### 2. Handling Burst Traffic (The "Thundering Herd")
+During contest start times, the API receives 1000+ submissions/sec.
+- **Solution:** Decoupled ingestion from execution using **BullMQ**. The API accepts the request and returns a `jobId` instantly (Async pattern), while workers process the queue at their own pace.
+
+---
 ## 📁 Project Structure
 
 ```
