@@ -34,7 +34,14 @@ export const handleOAuthSuccess = async (req: Request, res: Response) => {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
+    path: "/api/v1/auth",
     maxAge: REFRESH_EXPIRY_MS,
   });
+
+  const clientUrl = process.env.CLIENT_URL;
+  if (clientUrl) {
+    return res.redirect(`${clientUrl}/auth/login?oauth=success`);
+  }
+
   return sendSuccess(res, 200, "OAuth login successful", { accessToken });
 };

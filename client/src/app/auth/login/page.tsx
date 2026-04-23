@@ -34,6 +34,7 @@ const LoginPage = () => {
   const { setAccessToken, setUser, accessToken, user } = useAuth();
   const { isInitialized, isLoading: authLoading } = useAuthContext();
   const [showPassword, setShowPassword] = useState(false);
+  const [isOAuthProcessing, setIsOAuthProcessing] = useState(false);
 
   // Get redirect path using AuthDomain
   const getRedirectPath = () => {
@@ -77,8 +78,50 @@ const LoginPage = () => {
     }
   }, [isInitialized, authLoading, accessToken, user, router]);
 
+  useEffect(() => {
+    const completeOAuthLogin = async () => {
+      if (!isInitialized || authLoading || accessToken || user) {
+        return;
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('oauth') !== 'success') {
+        return;
+      }
+
+      setIsOAuthProcessing(true);
+      try {
+        const refreshResponse = await api.post('/auth/refresh', {}, { withCredentials: true });
+        const refreshedAccessToken =
+          refreshResponse.data?.data?.accessToken || refreshResponse.data?.accessToken;
+
+        if (!refreshedAccessToken) {
+          throw new Error('OAuth refresh did not return an access token');
+        }
+
+        setAccessToken(refreshedAccessToken);
+
+        const profileResponse = await api.get('/auth/me');
+        const userProfile = profileResponse.data?.data;
+        if (userProfile) {
+          setUser(userProfile);
+        }
+
+        const redirectPath = getRedirectPath();
+        AuthDomain.clearRedirectPath();
+        router.push(redirectPath);
+      } catch (error: unknown) {
+        handleError(error, 'OAuth Login');
+      } finally {
+        setIsOAuthProcessing(false);
+      }
+    };
+
+    completeOAuthLogin();
+  }, [isInitialized, authLoading, accessToken, user, setAccessToken, setUser, router, handleError]);
+
   // Show loading while auth is initializing
-  if (!isInitialized || authLoading) {
+  if (!isInitialized || authLoading || isOAuthProcessing) {
     return <AuthLoader />;
   }
 
