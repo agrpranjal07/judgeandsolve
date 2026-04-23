@@ -30,7 +30,6 @@ authRouter.get(
   passport.authenticate("google", {
     session: false,
     failureRedirect: "/login",
-    successRedirect: process.env.CLIENT_URL,
   }),
   handleOAuthSuccess
 );
@@ -45,7 +44,6 @@ authRouter.get(
   passport.authenticate("github", {
     session: false,
     failureRedirect: "/login",
-    successRedirect: process.env.CLIENT_URL,
   }),
   handleOAuthSuccess
 );

@@ -109,6 +109,13 @@ export const logout = async (req: Request, res: Response) => {
     sameSite: "strict",
     path: "/api/v1/auth",
   });
+  // Backward-compatibility cleanup for previously issued root-path cookies.
+  res.clearCookie("refreshToken", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+    path: "/",
+  });
 
   return sendSuccess(res, 200, "Logged out successfully");
 };
@@ -155,6 +162,21 @@ export const refresh = async (req: Request, res: Response) => {
   const stored: Token | null = await Token.findOne({
     where: { refreshToken: token },
   });
+  if (!stored) {
+    // Clear potentially stale/legacy refresh cookies so the next login starts cleanly.
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/api/v1/auth",
+    });
+    res.clearCookie("refreshToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+    });
+  }
   throwIf(!stored, 401, "Refresh token revoked");
 
   const newAccessToken = jwt.sign({ id: payload.id }, process.env.JWT_SECRET!, {
